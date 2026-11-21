@@ -11,13 +11,13 @@ export const PALETTES = {
   coral: { body: '#e94560', shade: '#c9304b', belly: '#ffd3da', blush: '#ff9fb0', ink: '#1a1a2e', shoe: '#ffffff', stripe: '#4fd8c8' },
   mint:  { body: '#4fd8c8', shade: '#2fb5a6', belly: '#d9fbf5', blush: '#a8f0e6', ink: '#1a1a2e', shoe: '#ffffff', stripe: '#e94560' },
 };
-const SPARK = '#ffc94d';
-const OUT = 7; // 外框線粗細
+export const SPARK = '#ffc94d';
+export const OUT = 7; // 外框線粗細
 
 const BODY = 'M200,86 C236,86 258,112 274,146 C292,184 312,214 324,246 C340,290 314,320 266,320 L134,320 C86,320 60,290 76,246 C88,214 108,184 126,146 C142,112 164,86 200,86 Z';
 
 // 有外框的粗線（手、腳、頭上的循環捲毛都用這招）
-const limb = (d, w, fill, ink) =>
+export const limb = (d, w, fill, ink) =>
   `<path d="${d}" fill="none" stroke="${ink}" stroke-width="${w + OUT * 2}" stroke-linecap="round" stroke-linejoin="round"/>` +
   `<path d="${d}" fill="none" stroke="${fill}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 
@@ -46,7 +46,7 @@ const eyeHalf = (x, y, ink) =>
   `<path d="M${x - 12},${y - 2} h24 a12,13 0 0 1 -24,0 Z" fill="${ink}"/><path d="M${x - 14},${y - 3} h28" stroke="${ink}" stroke-width="5" stroke-linecap="round"/>`;
 const eyeLine = (x, y, ink) => `<path d="M${x - 11},${y} h22" stroke="${ink}" stroke-width="6.5" stroke-linecap="round"/>`;
 
-const FACES = {
+export const FACES = {
   happy: (p) => eyeOpen(168, 200, p.ink) + eyeOpen(232, 200, p.ink) +
     `<path d="M188,222 Q200,236 212,222" fill="none" stroke="${p.ink}" stroke-width="6" stroke-linecap="round"/>`,
   cheer: (p) => eyeArc(168, 200, p.ink) + eyeArc(232, 200, p.ink) +
@@ -67,7 +67,7 @@ const FACES = {
     `<path d="M188,228 q6,-7 12,0 t12,0" fill="none" stroke="${p.ink}" stroke-width="5.5" stroke-linecap="round"/>`,
 };
 
-const star = (x, y, s, c = SPARK) =>
+export const star = (x, y, s, c = SPARK) =>
   `<path transform="translate(${x},${y}) scale(${s})" d="M0,-14 C2,-4 4,-2 14,0 C4,2 2,4 0,14 C-2,4 -4,2 -14,0 C-4,-2 -2,-4 0,-14 Z" fill="${c}"/>`;
 
 /** 畫一隻拍拍。回傳 <g>，座標以 400×400 畫布為準。 */
@@ -96,10 +96,10 @@ export function paipai(o = {}) {
     `</g></g>`;
 }
 
-const wrap = (inner, vb = '0 0 400 400', title = '拍拍 PaiPai') =>
+export const wrap = (inner, vb = '0 0 400 400', title = '拍拍 PaiPai') =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" role="img" aria-label="${title}"><title>${title}</title>${inner}</svg>\n`;
 
-const badge = (x, y, text, bg, fg = '#fff', w = 78) =>
+export const badge = (x, y, text, bg, fg = '#fff', w = 78) =>
   `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="-19" width="${w}" height="38" rx="19" fill="${bg}" stroke="#1a1a2e" stroke-width="5"/>` +
   `<text x="0" y="8" text-anchor="middle" font-family="'Baloo 2','Nunito','PingFang TC',system-ui,sans-serif" font-weight="800" font-size="22" fill="${fg}">${text}</text></g>`;
 
@@ -153,32 +153,8 @@ export const avatar = (bg = '#1a1a2e', rx = 90) =>
   `<rect width="400" height="400" rx="${rx}" fill="${bg}"/>` +
   `<g transform="translate(-60,-30) scale(1.3)">${paipai({ face: 'happy', shadow: false, legs: false, armL: [104, 250], armR: [296, 250] })}</g>`;
 
-export function buildAll() {
-const files = {};
-for (const [id, pose] of Object.entries(POSES)) files[`paipai-${id}.svg`] = wrap(pose.svg(), pose.vb, `拍拍 PaiPai｜${pose.name}`);
-files['paipai-avatar.svg'] = wrap(avatar(), '0 0 400 400', '拍拍 PaiPai 頭像');
-files['paipai-main.svg'] = wrap(paipai({ face: 'happy' }), '0 0 400 400');
-for (const [name, svg] of Object.entries(files)) writeFileSync(join(out, name), svg);
-console.log(`已輸出 ${Object.keys(files).length} 個檔案到 ${out}`);
-
-// ───────── 設計稿頁面（mascot/index.html）─────────
-const inline = (inner, vb = '0 0 400 400', cls = '') => `<svg class="${cls}" viewBox="${vb}" role="img" aria-hidden="true">${inner}</svg>`;
-const LINES = {
-  hello: '嗨，今天想練哪一段？', cheer: '今天的份練完了，辛苦啦！', mirror: '鏡像開好了，跟著我的方向跳。',
-  slow: '慢慢來，先把手的角度對好。', loop: '再一次！這八拍快黏住了。', rec: '三、二、一，開拍！',
-  pat: '拍拍，卡住很正常。降到 0.5× 再試一次？', rest: '練 40 分鐘了，喝口水再回來。',
-};
-const poseCards = Object.entries(POSES).map(([id, p]) =>
-  `<figure class="pose${p.vb ? ' wide' : ''}"><div class="stage">${inline(p.svg(), p.vb)}</div>` +
-  `<figcaption><b>${p.name}</b><span class="when">${p.when}</span><span class="say">「${LINES[id]}」</span></figcaption></figure>`).join('\n');
-
-const swatches = [
-  ['珊瑚紅', '#e94560', '身體。沿用 EZDance 現有主色'], ['深夜藍', '#1a1a2e', '外框線、眼睛。沿用現有文字色'],
-  ['鏡面薄荷', '#4fd8c8', '鏡中分身、鞋帶、提示小標（新增）'], ['聚光黃', '#ffc94d', '慶祝時的星星（新增）'],
-  ['鏡子粉', '#ffd3da', '肚子上的小鏡子'], ['球鞋白', '#ffffff', '球鞋、高光'],
-].map(([n, c, d]) => `<li><i style="background:${c}"></i><b>${n}</b><code>${c}</code><span>${d}</span></li>`).join('');
-
-const css = `
+export const inline = (inner, vb = '0 0 400 400', cls = '') => `<svg class="${cls}" viewBox="${vb}" role="img" aria-hidden="true">${inner}</svg>`;
+export const css = `
 /* 版面：左圖右文的角色介紹 → 姿勢牆 → 規格。色彩全部取自 EZDance 既有的珊瑚紅＋深夜藍，另加薄荷與黃 */
 :root{--bg:#fafafc;--surface:#ffffff;--stage:#f3f1f6;--ink:#1a1a2e;--muted:#5c5c72;--line:#e6e4ee;--coral:#e94560;--coral-text:#c9304b;--mint:#4fd8c8;--mint-text:#12776c;--sun:#ffc94d;
 --display:"Baloo 2","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;--body:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei","Segoe UI",sans-serif}
@@ -244,6 +220,34 @@ th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vert
 th{font-family:var(--display);font-size:14px;letter-spacing:.06em;color:var(--muted)}
 @media (max-width:760px){.hero{grid-template-columns:1fr}.poses{grid-template-columns:repeat(2,minmax(0,1fr))}h2{font-size:26px}}
 `;
+
+
+// LINE 聊天室分頁小圖用
+export const tab = () => `<g transform="translate(-60,-30) scale(1.3)">${paipai({ shadow: false, legs: false, armL: [104, 250], armR: [296, 250] })}</g>`;
+
+export function buildAll() {
+const files = {};
+for (const [id, pose] of Object.entries(POSES)) files[`paipai-${id}.svg`] = wrap(pose.svg(), pose.vb, `拍拍 PaiPai｜${pose.name}`);
+files['paipai-avatar.svg'] = wrap(avatar(), '0 0 400 400', '拍拍 PaiPai 頭像');
+files['paipai-main.svg'] = wrap(paipai({ face: 'happy' }), '0 0 400 400');
+for (const [name, svg] of Object.entries(files)) writeFileSync(join(out, name), svg);
+console.log(`已輸出 ${Object.keys(files).length} 個檔案到 ${out}`);
+
+// ───────── 設計稿頁面（mascot/index.html）─────────
+const LINES = {
+  hello: '嗨，今天想練哪一段？', cheer: '今天的份練完了，辛苦啦！', mirror: '鏡像開好了，跟著我的方向跳。',
+  slow: '慢慢來，先把手的角度對好。', loop: '再一次！這八拍快黏住了。', rec: '三、二、一，開拍！',
+  pat: '拍拍，卡住很正常。降到 0.5× 再試一次？', rest: '練 40 分鐘了，喝口水再回來。',
+};
+const poseCards = Object.entries(POSES).map(([id, p]) =>
+  `<figure class="pose${p.vb ? ' wide' : ''}"><div class="stage">${inline(p.svg(), p.vb)}</div>` +
+  `<figcaption><b>${p.name}</b><span class="when">${p.when}</span><span class="say">「${LINES[id]}」</span></figcaption></figure>`).join('\n');
+
+const swatches = [
+  ['珊瑚紅', '#e94560', '身體。沿用 EZDance 現有主色'], ['深夜藍', '#1a1a2e', '外框線、眼睛。沿用現有文字色'],
+  ['鏡面薄荷', '#4fd8c8', '鏡中分身、鞋帶、提示小標（新增）'], ['聚光黃', '#ffc94d', '慶祝時的星星（新增）'],
+  ['鏡子粉', '#ffd3da', '肚子上的小鏡子'], ['球鞋白', '#ffffff', '球鞋、高光'],
+].map(([n, c, d]) => `<li><i style="background:${c}"></i><b>${n}</b><code>${c}</code><span>${d}</span></li>`).join('');
 
 const page = `<title>拍拍 PaiPai 吉祥物</title>
 <meta name="claude:viewport-fit-sides" content="cover">
